@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AURELIA — Fine Dining & 3D Reservations</title>
+  <style>
+    :root {
+      --bg: #0c0b09;
+      --bg-elevated: #161411;
+      --bg-card: #1d1a16;
+      --bg-glass: rgba(22, 20, 17, 0.88);
+      --border: rgba(212, 175, 55, 0.2);
+      --border-strong: rgba(212, 175, 55, 0.5);
+      --gold: #d4af37;
+      --gold-light: #f0d27a;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --text: #f5f1e8;
+      --text-muted: #a69d8d;
+      --green: #38b27b;
+      --green-dim: rgba(56, 178, 123, 0.16);
+      --red: #d95c5c;
+      --red-dim: rgba(217, 92, 92, 0.16);
+      --radius: 14px;
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      --transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1f1a11 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 700;
+      font-size: 18px;
+      background: var(--gold-dim);
+    }
+
+    .brand-name {
+      font-size: 19px;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .nav-btn:hover { color: var(--text); border-color: var(--border); }
+    .nav-btn.active {
+      color: var(--gold-light);
+      background: var(--gold-dim);
+      border-color: var(--border-strong);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Language Switcher */
+    .lang-switcher {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .lang-btn:hover { color: var(--text); }
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--gold), #b98f22);
+      color: #14110c;
+      box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+    }
+
+    .cart-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .cart-trigger:hover {
+      background: var(--gold-dim);
+      color: var(--gold-light);
+    }
+
+    .badge {
+      background: var(--gold);
+      color: #14110c;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    /* Layout */
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 20px 80px;
+    }
+
+    .section { display: none; animation: fadeIn 0.28s ease; }
+    .section.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-bar h1 {
+      font-size: clamp(24px, 3.2vw, 36px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
+    .hero-bar p {
+      color: var(--text-muted);
+      margin-top: 6px;
+      max-width: 640px;
+      font-size: 14px;
+    }
+
+    /* Zone Tabs & Legend */
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .pill-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .pill-btn.active {
+      background: var(--gold);
+      color: #14110c;
+      border-color: var(--gold);
+    }
+
+    .legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.available { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .dot.reserved { background: var(--red); }
+    .dot.selected { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+
+    /* 3D Floor Plan Stage */
+    .floor-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .floor-grid { grid-template-columns: 1fr; }
+    }
+
+    .stage-3d-wrapper {
+      position: relative;
+      background: linear-gradient(180deg, #17140f 0%, #0f0d0a 100%);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 20px 36px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-height: 520px;
+    }
+
+    .stage-perspective {
+      perspective: 1100px;
+    }
+
+    .floor-plane {
+      transform: rotateX(16deg);
+      transform-style: preserve-3d;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 20px;
+      padding: 16px;
+      background:
+        linear-gradient(rgba(212, 175, 55, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212, 175, 55, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      border-radius: 16px;
+      transition: transform 0.35s ease;
+    }
+
+    .table-node {
+      position: relative;
+      background: linear-gradient(145deg, #25211b, #171410);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 12px;
+      text-align: center;
+      cursor: pointer;
+      transform: translateZ(14px);
+      box-shadow: 0 14px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: var(--transition);
+    }
+
+    .table-node:hover {
+      transform: translateZ(26px) translateY(-4px);
+      border-color: var(--gold);
+    }
+
+    .table-node.available { border-color: rgba(56, 178, 123, 0.45); }
+    .table-node.reserved {
+      border-color: rgba(217, 92, 92, 0.45);
+      opacity: 0.68;
+      cursor: not-allowed;
+    }
+    .table-node.selected {
+      border-color: var(--gold);
+      background: linear-gradient(145deg, #332914, #1e180c);
+      box-shadow: 0 0 26px rgba(212, 175, 55, 0.35);
+    }
+
+    .table-visual {
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      position: relative;
+    }
+
+    .table-node.square .table-visual { border-radius: 10px; width: 62px; }
+    .table-node.available .table-visual { border-color: var(--green); color: #8be2b8; }
+    .table-node.reserved .table-visual { border-color: var(--red); color: #f19b9b; }
+    .table-node.selected .table-visual { border-color: var(--gold); color: var(--gold-light); background: var(--gold-dim); }
+
+    .table-zone-tag {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .table-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .status-chip {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .status-chip.available { background: var(--green-dim); color: #6ee7b7; }
+    .status-chip.reserved { background: var(--red-dim); color: #fca5a5; }
+    .status-chip.selected { background: var(--gold-dim); color: var(--gold-light); }
+
+    /* Floating 3D Tooltip */
+    .table-tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 80;
+      background: rgba(18, 16, 13, 0.96);
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 12px 14px;
+      min-width: 195px;
+      box-shadow: var(--shadow);
+      display: none;
+      font-size: 12px;
+    }
+
+    .tooltip-title {
+      font-weight: 700;
+      color: var(--gold-light);
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0;
+      color: var(--text-muted);
+    }
+    .tooltip-row strong { color: var(--text); }
+
+    /* Summary Card */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: var(--gold-light);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+
+    .summary-row:last-of-type { border-bottom: none; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b98f22);
+      color: #14110c;
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+    .btn-gold:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .btn-outline:hover { background: var(--gold-dim); color: var(--gold-light); }
+
+    .btn-danger {
+      background: var(--red-dim);
+      border-color: rgba(217, 92, 92, 0.4);
+      color: #fca5a5;
+    }
+
+    .btn-full { width: 100%; margin-top: 12px; }
+
+    /* Menu Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .dish-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: var(--transition);
+    }
+
+    .dish-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+
+    .dish-cat {
+      font-size: 11px;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
+
+    .dish-title {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 4px 0 6px;
+    }
+
+    .dish-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .dish-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .price {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gold-light);
+      white-space: nowrap;
+    }
+
+    /* Drawer (Cart) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 60;
+      display: none;
+      justify-content: flex-end;
+    }
+    .drawer-backdrop.open { display: flex; }
+
+    .drawer {
+      width: min(430px, 100%);
+      background: var(--bg-elevated);
+      border-left: 1px solid var(--border-strong);
+      height: 100%;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cart-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(5px);
+      z-index: 70;
+      display: none;
+      place-items: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      width: min(560px, 100%);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .guarantee-banner {
+      background: var(--gold-dim);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-light);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin: 14px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; color: var(--text-muted); }
+
+    input, select, textarea {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .breakdown {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin: 14px 0;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .breakdown-row.total {
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+      padding-top: 10px;
+      color: var(--gold-light);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* QR Voucher */
+    .voucher-card {
+      text-align: center;
+      background: linear-gradient(160deg, #1d1912, #12100c);
+      border: 1px dashed var(--gold);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+
+    .qr-box {
+      width: 170px;
+      height: 170px;
+      margin: 14px auto;
+      background: #ffffff;
+      padding: 10px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Admin */
+    .admin-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--text-muted); }
+    .stat-value { font-size: 24px; font-weight: 700; color: var(--gold-light); margin-top: 4px; }
+
+    .admin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .admin-table th, .admin-table td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .admin-table th { color: var(--text-muted); font-weight: 600; }
+    .table-scroll { overflow-x: auto; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="switchSection('tables')">
+        <div class="brand-mark serif">A</div>
+        <div>
+          <div class="brand-name serif">AURELIA</div>
+          <div class="brand-sub" data-i18n="brandSubtitle">Fine Dining & Lounge</div>
+        </div>
+      </div>
+
+      <nav class="nav-links">
+        <button class="nav-btn active" data-section="tables" onclick="switchSection('tables')" data-i18n="navTables">3D Floor Plan</button>
+        <button class="nav-btn" data-section="menu" onclick="switchSection('menu')" data-i18n="navMenu">Menu</button>
+        <button class="nav-btn" data-section="admin" onclick="switchSection('admin')" data-i18n="navAdmin">Admin Panel</button>
+      </nav>
+
+      <div class="header-actions">
+        <!-- Language Switcher -->
+        <div class="lang-switcher" role="group" aria-label="Language Switcher">
+          <button class="lang-btn" data-lang="cz" onclick="setLanguage('cz')">CZ</button>
+          <button class="lang-btn" data-lang="ua" onclick="setLanguage('ua')">UA</button>
+          <button class="lang-btn" data-lang="en" onclick="setLanguage('en')">EN</button>
+        </div>
+
+        <button class="cart-trigger" onclick="toggleCart(true)">
+          <span data-i18n="navCart">Pre-order</span>
+          <span class="badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 3D Floor Plan Section -->
+    <section id="section-tables" class="section active">
+      <div class="hero-bar">
+        <div>
+          <h1 class="serif" data-i18n="floorTitle">Interactive 3D Table Reservation</h1>
+          <p data-i18n="floorDesc">Explore our dining zones in 3D perspective, inspect table capacity and deposits, and secure your evening instantly.</p>
+        </div>
+        <button class="btn btn-outline" onclick="switchSection('menu')" data-i18n="browseMenuBtn">Add Menu Pre-order</button>
+      </div>
+
+      <div class="controls-row">
+        <div class="pill-group" id="zoneTabs"></div>
+        <div class="legend">
+          <span class="legend-item"><span class="dot available"></span><span data-i18n="statusAvailable">Available</span></span>
+          <span class="legend-item"><span class="dot reserved"></span><span data-i18n="statusReserved">Reserved</span></span>
+          <span class="legend-item"><span class="dot selected"></span><span data-i18n="statusSelected">Selected</span></span>
+        </div>
+      </div>
+
+      <div class="floor-grid">
+        <div class="stage-3d-wrapper">
+          <div class="stage-perspective">
+            <div class="floor-plane" id="floorPlane"></div>
+          </div>
+        </div>
+
+        <aside class="card" id="selectionSummary"></aside>
+      </div>
+    </section>
+
+    <!-- Menu Section -->
+    <section id="section-menu" class="section">
+      <div class="hero-bar">
+        <div>
+          <h1 class="serif" data-i18n="menuTitle">Seasonal Tasting & Cocktail Menu</h1>
+          <p data-i18n="menuDesc">Pre-order dishes or signature pairings to be served right as you arrive at your table.</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="pill-group" id="categoryTabs"></div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <!-- Admin Section -->
+    <section id="section-admin" class="section">
+      <div class="hero-bar">
+        <div>
+          <h1 class="serif" data-i18n="adminTitle">Restaurant Admin Control</h1>
+          <p data-i18n="adminDesc">Manage live table availability, service fee configuration, and active QR reservations.</p>
+        </div>
+        <button class="btn btn-danger" onclick="resetDemoData()" data-i18n="adminReset">Reset Demo Data</button>
+      </div>
+
+      <div class="admin-stats" id="adminStats"></div>
+
+      <div class="card" style="margin-bottom: 22px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px;">
+          <h3 style="margin:0;" data-i18n="adminTableMgmt">Table Status Management</h3>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <label for="feeInput" style="font-size:13px; color:var(--text-muted);" data-i18n="adminServiceFeeLabel">Service Fee (%):</label>
+            <input id="feeInput" type="number" min="0" max="25" step="1" style="width:80px;" onchange="updateServiceFee(this.value)" />
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="admin-table" id="adminTablesTable"></table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="adminReservations">Confirmed Reservations & Vouchers</h3>
+        <div class="table-scroll">
+          <table class="admin-table" id="adminReservationsTable"></table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3D Table Tooltip -->
+  <div class="table-tooltip" id="tableTooltip"></div>
+
+  <!-- Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop" onclick="if(event.target===this) toggleCart(false)">
+    <div class="drawer">
+      <div class="drawer-header">
+        <h3 class="serif" data-i18n="cartTitle">Your Pre-order</h3>
+        <button class="close-btn" onclick="toggleCart(false)">×</button>
+      </div>
+      <div class="cart-items" id="cartItems"></div>
+      <div class="breakdown" id="cartBreakdown"></div>
+      <button class="btn btn-gold btn-full" onclick="openBookingFromCart()" data-i18n="proceedBooking">Proceed to Booking</button>
+    </div>
+  </div>
+
+  <!-- Booking Guarantee Modal -->
+  <div class="modal-backdrop" id="bookingModal">
+    <div class="modal">
+      <div class="drawer-header" style="margin-bottom:12px;">
+        <h2 class="serif" style="color:var(--gold-light);" data-i18n="modalBookingTitle">Confirm Table Reservation</h2>
+        <button class="close-btn" onclick="closeBookingModal()">×</button>
+      </div>
+
+      <div class="guarantee-banner">
+        <span>✦</span>
+        <span data-i18n="guaranteeText">100% of the deposit or pre-order goes toward your final restaurant bill.</span>
+      </div>
+
+      <form id="bookingForm" onsubmit="submitBooking(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label data-i18n="labelName">Full Name</label>
+            <input type="text" id="guestName" required data-i18n-placeholder="phName" placeholder="e.g. Jan Novák" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelPhone">Phone Number</label>
+            <input type="tel" id="guestPhone" required data-i18n-placeholder="phPhone" placeholder="+420 777 123 456" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelEmail">Email</label>
+            <input type="email" id="guestEmail" required data-i18n-placeholder="phEmail" placeholder="name@example.com" />
+          </div>
+          <div class="field">
+            <label data-i18n="labelGuests">Guests</label>
+            <input type="number" id="guestCount" min="1" max="12" value="2" required />
+          </div>
+          <div class="field">
+            <label data-i18n="labelDate">Date</label>
+            <input type="date" id="bookingDate" required />
+          </div>
+          <div class="field">
+            <label data-i18n="labelTime">Time</label>
+            <input type="time" id="bookingTime" value="19:30" required />
+          </div>
+          <div class="field full">
+            <label data-i18n="labelNotes">Special Requests</label>
+            <textarea id="guestNotes" rows="2" data-i18n-placeholder="phNotes" placeholder="Allergies, celebration, seating preference..."></textarea>
+          </div>
+        </div>
+
+        <div class="breakdown" id="modalBreakdown"></div>
+
+        <button type="submit" class="btn btn-gold btn-full" data-i18n="confirmPayBtn">Confirm & Generate QR Voucher</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- QR Booking Voucher Modal -->
+  <div class="modal-backdrop" id="voucherModal">
+    <div class="modal">
+      <div class="drawer-header" style="margin-bottom:10px;">
+        <h2 class="serif" style="color:var(--gold-light);" data-i18n="voucherTitle">QR Booking Voucher</h2>
+        <button class="close-btn" onclick="closeVoucherModal()">×</button>
+      </div>
+      <div id="voucherContent"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. FULL MULTILINGUAL DICTIONARY (CZ / UA / EN)
+    // =========================================================
+    const I18N = {
+      en: {
+        brandSubtitle: "Fine Dining & Lounge",
+        navTables: "3D Floor Plan",
+        navMenu: "Menu",
+        navAdmin: "Admin Panel",
+        navCart: "Pre-order",
+        floorTitle: "Interactive 3D Table Reservation",
+        floorDesc: "Explore our dining zones in 3D perspective, inspect table capacity and deposits, and secure your evening instantly.",
+        browseMenuBtn: "Add Menu Pre-order",
+        allZones: "All Zones",
+        zones: {
+          main: "Main Hall",
+          bar: "Bar Counter",
+          vip: "VIP Lounge",
+          terrace: "Terrace"
+        },
+        statusAvailable: "Available",
+        statusReserved: "Reserved",
+        statusSelected: "Selected",
+        seatsLabel: "Seats",
+        depositLabel: "Deposit",
+        tablePrefix: "Table",
+        zoneLabel: "Zone",
+        summaryTitle: "Reservation Summary",
+        noTableSelected: "Select an available table on the 3D map to begin your reservation.",
+        selectedTableLabel: "Selected Table",
+        preorderItemsLabel: "Pre-order Items",
+        subtotalLabel: "Subtotal",
+        serviceFeeLabel: "Service Fee",
+        totalLabel: "Total",
+        bookNowBtn: "Reserve This Table",
+        menuTitle: "Seasonal Tasting & Cocktail Menu",
+        menuDesc: "Pre-order dishes or signature pairings to be served right as you arrive at your table.",
+        allCategories: "All",
+        categories: {
+          starters: "Starters",
+          mains: "Main Courses",
+          grill: "Grill & Steaks",
+          desserts: "Desserts",
+          drinks: "Signature Cocktails"
+        },
+        addToCart: "Add to Pre-order",
+        addedBtn: "Added",
+        cartTitle: "Your Pre-order",
+        emptyCart: "Your pre-order list is empty. Add dishes or drinks from the menu.",
+        proceedBooking: "Proceed to Booking",
+        tableDepositLine: "Table Deposit",
+        preorderLine: "Pre-order Menu",
+        modalBookingTitle: "Confirm Table Reservation",
+        guaranteeText: "100% of the deposit or pre-order goes toward your final restaurant bill.",
+        labelName: "Full Name",
+        phName: "e.g. Jan Novák",
+        labelPhone: "Phone Number",
+        phPhone: "+420 777 123 456",
+        labelEmail: "Email",
+        phEmail: "name@example.com",
+        labelGuests: "Guests",
+        labelDate: "Date",
+        labelTime: "Time",
+        labelNotes: "Special Requests",
+        phNotes: "Allergies, celebration, seating preference...",
+        confirmPayBtn: "Confirm & Generate QR Voucher",
+        selectTableAlert: "Please select an available table first.",
+        voucherTitle: "QR Booking Voucher",
+        voucherSubtitle: "Present this QR code to the host upon arrival.",
+        voucherCode: "Booking Code",
+        voucherGuest: "Guest",
+        voucherDateTime: "Date & Time",
+        voucherPaid: "Guaranteed Amount",
+        voucherClose: "Done",
+        voucherDownload: "Print / Save Voucher",
+        adminTitle: "Restaurant Admin Control",
+        adminDesc: "Manage live table availability, service fee configuration, and active QR reservations.",
+        adminReset: "Reset Demo Data",
+        adminStatTables: "Available Tables",
+        adminStatReserved: "Reserved Tables",
+        adminStatBookings: "Confirmed Vouchers",
+        adminStatRevenue: "Guaranteed Deposits",
+        adminTableMgmt: "Table Status Management",
+        adminServiceFeeLabel: "Service Fee (%):",
+        adminReservations: "Confirmed Reservations & Vouchers",
+        colTable: "Table",
+        colZone: "Zone",
+        colSeats: "Seats",
+        colDeposit: "Deposit",
+        colStatus: "Status",
+        colAction: "Action",
+        toggleStatus: "Toggle Status",
+        colCode: "Code",
+        colGuest: "Guest",
+        colWhen: "Date & Time",
+        colTotal: "Total",
+        noReservations: "No reservations created yet.",
+        viewQr: "View QR",
+        cancelBooking: "Release",
+        dishes: {
+          d1: { name: "Beef Tartare & Black Truffle", desc: "Hand-cut aged sirloin, cured egg yolk, truffle emulsion, toasted brioche." },
+          d2: { name: "Burrata & Roasted Figs", desc: "Creamy Pugliese burrata, caramelized figs, pistachio crumble, aged balsamic." },
+          d3: { name: "Truffle Wild Mushroom Risotto", desc: "Acquerello carnaroli rice, porcini butter, 24-month Parmigiano, herb oil." },
+          d4: { name: "Pan-Seared Sea Bass", desc: "Crispy skin sea bass, saffron fennel purée, grilled baby leek, champagne velouté." },
+          d5: { name: "Dry-Aged Ribeye 300g", desc: "45-day Czech Fleckvieh ribeye over oak embers, bone marrow jus, smoked salt." },
+          d6: { name: "Wagyu Striploin & Asparagus", desc: "Chargrilled A4 striploin, charred green asparagus, peppercorn demi-glace." },
+          d7: { name: "Gold Leaf Valrhona Fondant", desc: "Warm 70% dark chocolate cake, salted caramel heart, Tahitian vanilla gelato." },
+          d8: { name: "Aurelia Smoked Old Fashioned", desc: "Small-batch bourbon, saffron bitters, demerara, cherrywood table smoke." },
+          d9: { name: "Yuzu & Rosemary Spritz", desc: "Botanical gin, fresh yuzu juice, rosemary syrup, Franciacorta brut." }
+        }
+      },
+      cz: {
+        brandSubtitle: "Fine Dining & Lounge",
+        navTables: "3D Plán stolů",
+        navMenu: "Menu",
+        navAdmin: "Administrace",
+        navCart: "Předobjednávka",
+        floorTitle: "Interaktivní 3D rezervace stolů",
+        floorDesc: "Prohlédněte si zóny restaurace ve 3D perspektivě, zkontrolujte kapacitu i zálohy a rezervujte si večer okamžitě.",
+        browseMenuBtn: "Přidat předobjednávku z menu",
+        allZones: "Všechny zóny",
+        zones: {
+          main: "Hlavní sál",
+          bar: "Barový pult",
+          vip: "VIP salonek",
+          terrace: "Terasa"
+        },
+        statusAvailable: "Volný",
+        statusReserved: "Rezervováno",
+        statusSelected: "Vybráno",
+        seatsLabel: "Míst",
+        depositLabel: "Záloha",
+        tablePrefix: "Stůl",
+        zoneLabel: "Zóna",
+        summaryTitle: "Shrnutí rezervace",
+        noTableSelected: "Vyberte volný stůl na 3D mapě pro zahájení rezervace.",
+        selectedTableLabel: "Vybraný stůl",
+        preorderItemsLabel: "Položky předobjednávky",
+        subtotalLabel: "Mezisoučet",
+        serviceFeeLabel: "Servisní poplatek",
+        totalLabel: "Celkem",
+        bookNowBtn: "Rezervovat tento stůl",
+        menuTitle: "Sezónní degustační & koktejlové menu",
+        menuDesc: "Předobjednejte si pokrmy nebo signature drinky, které vám naservírujeme hned po příchodu.",
+        allCategories: "Vše",
+        categories: {
+          starters: "Předkrmy",
+          mains: "Hlavní chody",
+          grill: "Gril & Steaky",
+          desserts: "Dezerty",
+          drinks: "Signature koktejly"
+        },
+        addToCart: "Přidat do objednávky",
+        addedBtn: "Přidáno",
+        cartTitle: "Vaše předobjednávka",
+        emptyCart: "Vaše předobjednávka je prázdná. Přidejte pokrmy nebo nápoje z menu.",
+        proceedBooking: "Pokračovat k rezervaci",
+        tableDepositLine: "Záloha za stůl",
+        preorderLine: "Předobjednávka menu",
+        modalBookingTitle: "Potvrzení rezervace stolu",
+        guaranteeText: "100 % zálohy nebo předobjednávky se odečítá z vašeho konečného účtu v restauraci.",
+        labelName: "Celé jméno",
+        phName: "např. Jan Novák",
+        labelPhone: "Telefonní číslo",
+        phPhone: "+420 777 123 456",
+        labelEmail: "E-mail",
+        phEmail: "jmeno@example.com",
+        labelGuests: "Počet hostů",
+        labelDate: "Datum",
+        labelTime: "Čas",
+        labelNotes: "Speciální přání",
+        phNotes: "Alergie, oslava, preference sezení...",
+        confirmPayBtn: "Potvrdit a vygenerovat QR voucher",
+        selectTableAlert: "Nejprve prosím vyberte volný stůl.",
+        voucherTitle: "QR Rezervační voucher",
+        voucherSubtitle: "Při příchodu předložte tento QR kód obsluze.",
+        voucherCode: "Kód rezervace",
+        voucherGuest: "Host",
+        voucherDateTime: "Datum a čas",
+        voucherPaid: "Garantovaná částka",
+        voucherClose: "Hotovo",
+        voucherDownload: "Vytisknout / Uložit voucher",
+        adminTitle: "Administrace restaurace",
+        adminDesc: "Spravujte dostupnost stolů v reálném čase, servisní poplatek a aktivní QR rezervace.",
+        adminReset: "Obnovit demo data",
+        adminStatTables: "Volné stoly",
+        adminStatReserved: "Rezervované stoly",
+        adminStatBookings: "Potvrzené vouchery",
+        adminStatRevenue: "Garantované zálohy",
+        adminTableMgmt: "Správa stavu stolů",
+        adminServiceFeeLabel: "Servisní poplatek (%):",
+        adminReservations: "Potvrzené rezervace a vouchery",
+        colTable: "Stůl",
+        colZone: "Zóna",
+        colSeats: "Míst",
+        colDeposit: "Záloha",
+        colStatus: "Stav",
+        colAction: "Akce",
+        toggleStatus: "Přepnout stav",
+        colCode: "Kód",
+        colGuest: "Host",
+        colWhen: "Datum a čas",
+        colTotal: "Celkem",
+        noReservations: "Zatím nebyly vytvořeny žádné rezervace.",
+        viewQr: "Zobrazit QR",
+        cancelBooking: "Uvolnit",
+        dishes: {
+          d1: { name: "Hovězí tatarák s černým lanýžem", desc: "Ručně škrábaná stařená svíčková, konfitovaný žloutek, lanýžová emulze, brioška." },
+          d2: { name: "Burrata & pečené fíky", desc: "Krémová apulijská burrata, karamelizované fíky, pistáciová drobenka, balzamiko." },
+          d3: { name: "Lanýžové rizoto s lesními houbami", desc: "Rýže Acquerello carnaroli, hříbkové máslo, 24měsíční parmazán, bylinkový olej." },
+          d4: { name: "Mořský vlk na másle", desc: "Křupavá kůže, šafránové fenyklové pyré, grilovaný pórek, šampaňské velouté." },
+          d5: { name: "Stařený Ribeye 300 g", desc: "45 dní stařený český strakatý skot na dubovém uhlí, morková omáčka, uzená sůl." },
+          d6: { name: "Wagyu Striploin & chřest", desc: "Grilovaný A4 striploin, opálený zelený chřest, pepřová demi-glace omáčka." },
+          d7: { name: "Čokoládový fondant Valrhona se zlatem", desc: "Teplý 70% čokoládový dortík, slaný karamel, zmrzlina z tahitské vanilky." },
+          d8: { name: "Aurelia Smoked Old Fashioned", desc: "Řemeslný bourbon, šafránový bitter, třtinový sirup, kouř z třešňového dřeva." },
+          d9: { name: "Yuzu & rozmarýnový spritz", desc: "Botanický gin, čerstvá šťáva yuzu, rozmarýnový sirup, Franciacorta brut." }
+        }
+      },
+      ua: {
+        brandSubtitle: "Висока кухня та лаунж",
+        navTables: "3D План залу",
+        navMenu: "Меню",
+        navAdmin: "Адмін-панель",
+        navCart: "Передзамовлення",
+        floorTitle: "Інтерактивне 3D бронювання столів",
+        floorDesc: "Оглядайте зони ресторану у 3D-перспективі, перевіряйте місткість та депозити й бронюйте вечір миттєво.",
+        browseMenuBtn: "Додати страви з меню",
+        allZones: "Усі зони",
+        zones: {
+          main: "Головний зал",
+          bar: "Барна стійка",
+          vip: "VIP-лаунж",
+          terrace: "Тераса"
+        },
+        statusAvailable: "Вільний",
+        statusReserved: "Заброньовано",
+        statusSelected: "Обрано",
+        seatsLabel: "Місць",
+        depositLabel: "Депозит",
+        tablePrefix: "Стіл",
+        zoneLabel: "Зона",
+        summaryTitle: "Деталі бронювання",
+        noTableSelected: "Оберіть вільний стіл на 3D-карті, щоб розпочати бронювання.",
+        selectedTableLabel: "Обраний стіл",
+        preorderItemsLabel: "Позиції передзамовлення",
+        subtotalLabel: "Проміжний підсумок",
+        serviceFeeLabel: "Сервісний збір",
+        totalLabel: "Разом",
+        bookNowBtn: "Забронювати цей стіл",
+        menuTitle: "Сезонне дегустаційне та коктейльне меню",
+        menuDesc: "Замовте страви або авторські коктейлі заздалегідь, щоб вони чекали на вас одразу після приходу.",
+        allCategories: "Усі",
+        categories: {
+          starters: "Закуски",
+          mains: "Основні страви",
+          grill: "Гриль та стейки",
+          desserts: "Десерти",
+          drinks: "Авторські коктейлі"
+        },
+        addToCart: "Додати до замовлення",
+        addedBtn: "Додано",
+        cartTitle: "Ваше передзамовлення",
+        emptyCart: "Список передзамовлення порожній. Додайте страви чи напої з меню.",
+        proceedBooking: "Перейти до бронювання",
+        tableDepositLine: "Депозит за стіл",
+        preorderLine: "Передзамовлення меню",
+        modalBookingTitle: "Підтвердження бронювання столу",
+        guaranteeText: "100% депозиту або передзамовлення зараховується до вашого фінального рахунку в ресторані.",
+        labelName: "Повне ім'я",
+        phName: "напр. Олена Коваленко",
+        labelPhone: "Номер телефону",
+        phPhone: "+420 777 123 456",
+        labelEmail: "Електронна пошта",
+        phEmail: "name@example.com",
+        labelGuests: "Кількість гостей",
+        labelDate: "Дата",
+        labelTime: "Час",
+        labelNotes: "Особливі побажання",
+        phNotes: "Алергії, святкування, побажання щодо місць...",
+        confirmPayBtn: "Підтвердити та створити QR-ваучер",
+        selectTableAlert: "Спочатку оберіть вільний стіл.",
+        voucherTitle: "QR-ваучер бронювання",
+        voucherSubtitle: "Покажіть цей QR-код хостес при вході до ресторану.",
+        voucherCode: "Код бронювання",
+        voucherGuest: "Гість",
+        voucherDateTime: "Дата та час",
+        voucherPaid: "Гарантована сума",
+        voucherClose: "Готово",
+        voucherDownload: "Роздрукувати / Зберегти",
+        adminTitle: "Панель керування рестораном",
+        adminDesc: "Керуйте статусами столів у реальному часі, сервісним збором та активними QR-бронюваннями.",
+        adminReset: "Скинути демо-дані",
+        adminStatTables: "Вільні столи",
+        adminStatReserved: "Заброньовані столи",
+        adminStatBookings: "Підтверджені ваучери",
+        adminStatRevenue: "Гарантовані депозити",
+        adminTableMgmt: "Керування статусом столів",
+        adminServiceFeeLabel: "Сервісний збір (%):",
+        adminReservations: "Підтверджені бронювання та ваучери",
+        colTable: "Стіл",
+        colZone: "Зона",
+        colSeats: "Місць",
+        colDeposit: "Депозит",
+        colStatus: "Статус",
+        colAction: "Дія",
+        toggleStatus: "Змінити статус",
+        colCode: "Код",
+        colGuest: "Гість",
+        colWhen: "Дата і час",
+        colTotal: "Разом",
+        noReservations: "Поки що немає створених бронювань.",
+        viewQr: "Відкрити QR",
+        cancelBooking: "Звільнити",
+        dishes: {
+          d1: { name: "Тартар з яловичини та чорним трюфелем", desc: "Рубана витримана вирізка, в'ялений жовток, трюфельна емульсія, бріош." },
+          d2: { name: "Бурата з печеним інжиром", desc: "Ніжна апулійська бурата, карамелізований інжир, фісташковий крамбл, бальзамік." },
+          d3: { name: "Трюфельне різото з лісовими грибами", desc: "Рис Acquerello карнаролі, масло з білих грибів, пармезан 24 міс., олія з трав." },
+          d4: { name: "Сібас на вершковому маслі", desc: "Хрустка скоринка, шафранове пюре з фенхелю, порей-гриль, соус шампань." },
+          d5: { name: "Стейк Рібай сухої витримки 300г", desc: "45 днів витримки, смажений на дубовому вугіллі, соус деміглас з кісткового мозку." },
+          d6: { name: "Стріплойн Вагю та спаржа", desc: "Мармурова яловичина А4 на грилі, зелена спаржа, перечний соус деміглас." },
+          d7: { name: "Шоколадний фондан Valrhona із золотом", desc: "Теплий 70% шоколадний кекс, солона карамель, морозиво з таїтянської ванілі." },
+          d8: { name: "Aurelia Smoked Old Fashioned", desc: "Крафтовий бурбон, шафрановий біттер, тростинний сироп, дим вишневого дерева." },
+          d9: { name: "Спрітц Юзу та розмарин", desc: "Ботанічний джин, свіжий сік юзу, сироп розмарину, ігристе Franciacorta brut." }
+        }
+      }
+    };
+
+    // =========================================================
+    // 2. DATA & STATE (Consistent CZK / Kč Pricing)
+    // =========================================================
+    const DEFAULT_TABLES = [
+      { id: "T1", number: "01", zone: "main", seats: 2, deposit: 500, status: "available", shape: "round" },
+      { id: "T2", number: "02", zone: "main", seats: 4, deposit: 1000, status: "available", shape: "square" },
+      { id: "T3", number: "03", zone: "main", seats: 4, deposit: 1000, status: "reserved", shape: "square" },
+      { id: "T4", number: "04", zone: "main", seats: 6, deposit: 1500, status: "available", shape: "square" },
+      { id: "T5", number: "B1", zone: "bar", seats: 2, deposit: 400, status: "available", shape: "round" },
+      { id: "T6", number: "B2", zone: "bar", seats: 2, deposit: 400, status: "available", shape: "round" },
+      { id: "T7", number: "V1", zone: "vip", seats: 6, deposit: 2500, status: "available", shape: "square" },
+      { id: "T8", number: "V2", zone: "vip", seats: 8, deposit: 3500, status: "reserved", shape: "square" },
+      { id: "T9", number: "S1", zone: "terrace", seats: 2, deposit: 600, status: "available", shape: "round" },
+      { id: "T10", number: "S2", zone: "terrace", seats: 4, deposit: 1200, status: "available", shape: "round" }
+    ];
+
+    const MENU_ITEMS = [
+      { id: "d1", category: "starters", price: 390 },
+      { id: "d2", category: "starters", price: 340 },
+      { id: "d3", category: "mains", price: 480 },
+      { id: "d4", category: "mains", price: 640 },
+      { id: "d5", category: "grill", price: 980 },
+      { id: "d6", category: "grill", price: 1650 },
+      { id: "d7", category: "desserts", price: 290 },
+      { id: "d8", category: "drinks", price: 320 },
+      { id: "d9", category: "drinks", price: 280 }
+    ];
+
+    const state = {
+      lang: localStorage.getItem("aurelia_lang") || "en",
+      section: "tables",
+      zone: "all",
+      category: "all",
+      selectedTableId: null,
+      serviceFeeRate: Number(localStorage.getItem("aurelia_fee")) || 5,
+      tables: JSON.parse(localStorage.getItem("aurelia_tables") || "null") || structuredClone(DEFAULT_TABLES),
+      cart: JSON.parse(localStorage.getItem("aurelia_cart") || "[]"),
+      reservations: JSON.parse(localStorage.getItem("aurelia_reservations") || "[]"),
+      activeVoucherCode: null,
+      hoveredTableId: null
+    };
+
+    if (!I18N[state.lang]) state.lang = "en";
+
+    function t(key) {
+      return I18N[state.lang][key] ?? key;
+    }
+
+    // Consistent currency formatting across CZ / UA / EN
+    function formatCurrency(amount) {
+      const rounded = Math.round(amount);
+      return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " Kč";
+    }
+
+    function saveState() {
+      localStorage.setItem("aurelia_tables", JSON.stringify(state.tables));
+      localStorage.setItem("aurelia_cart", JSON.stringify(state.cart));
+      localStorage.setItem("aurelia_reservations", JSON.stringify(state.reservations));
+      localStorage.setItem("aurelia_fee", String(state.serviceFeeRate));
+    }
+
+    // =========================================================
+    // 3. LANGUAGE SWITCHING (NO RELOAD)
+    // =========================================================
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      localStorage.setItem("aurelia_lang", lang);
+      document.documentElement.lang = lang === "cz" ? "cs" : lang === "ua" ? "uk" : "en";
+
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+
+      applyTranslations();
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (I18N[state.lang][key]) {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (I18N[state.lang][key]) {
+          el.setAttribute("placeholder", I18N[state.lang][key]);
+        }
+      });
+
+      renderAll();
+    }
+
+    // =========================================================
+    // 4. NAVIGATION & RENDERING
+    // =========================================================
+    function switchSection(sec) {
+      state.section = sec;
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById(`section-${sec}`).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.section === sec);
+      });
+    }
+
+    function getCartSubtotal() {
+      return state.cart.reduce((sum, entry) => {
+        const item = MENU_ITEMS.find(m => m.id === entry.id);
+        return sum + (item ? item.price * entry.qty : 0);
+      }, 0);
+    }
+
+    function getTotals() {
+      const table = state.tables.find(tb => tb.id === state.selectedTableId && tb.status === "available");
+      const deposit = table ? table.deposit : 0;
+      const menuSubtotal = getCartSubtotal();
+      const subtotal = deposit + menuSubtotal;
+      const serviceFee = Math.round(subtotal * (state.serviceFeeRate / 100));
+      const total = subtotal + serviceFee;
+      return { table, deposit, menuSubtotal, subtotal, serviceFee, total };
+    }
+
+    function renderZoneTabs() {
+      const container = document.getElementById("zoneTabs");
+      const zones = ["all", "main", "bar", "vip", "terrace"];
+      container.innerHTML = zones.map(z => {
+        const label = z === "all" ? t("allZones") : I18N[state.lang].zones[z];
+        return `<button class="pill-btn ${state.zone === z ? "active" : ""}" onclick="setZone('${z}')">${label}</button>`;
+      }).join("");
+    }
+
+    function setZone(zone) {
+      state.zone = zone;
+      renderZoneTabs();
+      renderFloorPlan();
+    }
+
+    function renderFloorPlan() {
+      const plane = document.getElementById("floorPlane");
+      const filtered = state.zone === "all"
+        ? state.tables
+        : state.tables.filter(tb => tb.zone === state.zone);
+
+      plane.innerHTML = filtered.map(tb => {
+        const isSelected = state.selectedTableId === tb.id && tb.status === "available";
+        const visualState = isSelected ? "selected" : tb.status;
+        const statusText = isSelected
+          ? t("statusSelected")
+          : tb.status === "available"
+            ? t("statusAvailable")
+            : t("statusReserved");
+        const zoneName = I18N[state.lang].zones[tb.zone];
+
+        return `
+          <div class="table-node ${tb.shape} ${visualState}"
+               onclick="selectTable('${tb.id}')"
+               onmouseenter="showTooltip(event, '${tb.id}')"
+               onmousemove="moveTooltip(event)"
+               onmouseleave="hideTooltip()">
+            <div class="table-zone-tag">${zoneName}</div>
+            <div class="table-visual">${tb.number}</div>
+            <div style="font-weight:600; font-size:14px;">${t("tablePrefix")} ${tb.number}</div>
+            <div class="table-meta">${tb.seats} ${t("seatsLabel")} • ${formatCurrency(tb.deposit)}</div>
+            <span class="status-chip ${visualState}">${statusText}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectTable(id) {
+      const tb = state.tables.find(item => item.id === id);
+      if (!tb || tb.status === "reserved") return;
+      state.selectedTableId = state.selectedTableId === id ? null : id;
+      renderFloorPlan();
+      renderSelectionSummary();
+    }
+
+    // Tooltip
+    function showTooltip(e, id) {
+      state.hoveredTableId = id;
+      updateTooltipContent(id);
+      const tip = document.getElementById("tableTooltip");
+      tip.style.display = "block";
+      moveTooltip(e);
+    }
+
+    function updateTooltipContent(id) {
+      const tb = state.tables.find(item => item.id === id);
+      if (!tb) return;
+      const isSelected = state.selectedTableId === tb.id && tb.status === "available";
+      const statusText = isSelected
+        ? t("statusSelected")
+        : tb.status === "available"
+          ? t("statusAvailable")
+          : t("statusReserved");
+
+      document.getElementById("tableTooltip").innerHTML = `
+        <div class="tooltip-title">${t("tablePrefix")} ${tb.number} — ${I18N[state.lang].zones[tb.zone]}</div>
+        <div class="tooltip-row"><span>${t("colStatus")}:</span><strong>${statusText}</strong></div>
+        <div class="tooltip-row"><span>${t("seatsLabel")}:</span><strong>${tb.seats}</strong></div>
+        <div class="tooltip-row"><span>${t("depositLabel")}:</span><strong>${formatCurrency(tb.deposit)}</strong></div>
+      `;
+    }
+
+    function moveTooltip(e) {
+      const tip = document.getElementById("tableTooltip");
+      const offset = 16;
+      const x = Math.min(e.clientX + offset, window.innerWidth - 220);
+      const y = Math.min(e.clientY + offset, window.innerHeight - 130);
+      tip.style.left = `${x}px`;
+      tip.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      state.hoveredTableId = null;
+      document.getElementById("tableTooltip").style.display = "none";
+    }
+
+    function renderSelectionSummary() {
+      const box = document.getElementById("selectionSummary");
+      const { table, deposit, menuSubtotal, subtotal, serviceFee, total } = getTotals();
+      const itemCount = state.cart.reduce((s, c) => s + c.qty, 0);
+
+      if (!table) {
+        box.innerHTML = `
+          <h3 class="serif">${t("summaryTitle")}</h3>
+          <p style="color:var(--text-muted); font-size:14px; margin-bottom:14px;">${t("noTableSelected")}</p>
+          <div class="summary-row"><span>${t("preorderItemsLabel")}</span><strong>${itemCount} (${formatCurrency(menuSubtotal)})</strong></div>
+          <button class="btn btn-gold btn-full" disabled>${t("bookNowBtn")}</button>
+        `;
+        return;
+      }
+
+      box.innerHTML = `
+        <h3 class="serif">${t("summaryTitle")}</h3>
+        <div class="summary-row"><span>${t("selectedTableLabel")}</span><strong>${t("tablePrefix")} ${table.number} (${I18N[state.lang].zones[table.zone]})</strong></div>
+        <div class="summary-row"><span>${t("seatsLabel")}</span><strong>${table.seats}</strong></div>
+        <div class="summary-row"><span>${t("tableDepositLine")}</span><strong>${formatCurrency(deposit)}</strong></div>
+        <div class="summary-row"><span>${t("preorderLine")} (${itemCount})</span><strong>${formatCurrency(menuSubtotal)}</strong></div>
+        <div class="summary-row"><span>${t("subtotalLabel")}</span><strong>${formatCurrency(subtotal)}</strong></div>
+        <div class="summary-row"><span>${t("serviceFeeLabel")} (${state.serviceFeeRate}%)</span><strong>${formatCurrency(serviceFee)}</strong></div>
+        <div class="summary-row" style="color:var(--gold-light); font-size:16px; font-weight:700;">
+          <span>${t("totalLabel")}</span><span>${formatCurrency(total)}</span>
+        </div>
+        <button class="btn btn-gold btn-full" onclick="openBookingModal()">${t("bookNowBtn")}</button>
+      `;
+    }
+
+    // Menu
+    function renderCategoryTabs() {
+      const container = document.getElementById("categoryTabs");
+      const cats = ["all", "starters", "mains", "grill", "desserts", "drinks"];
+      container.innerHTML = cats.map(c => {
+        const label = c === "all" ? t("allCategories") : I18N[state.lang].categories[c];
+        return `<button class="pill-btn ${state.category === c ? "active" : ""}" onclick="setCategory('${c}')">${label}</button>`;
+      }).join("");
+    }
+
+    function setCategory(cat) {
+      state.category = cat;
+      renderCategoryTabs();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById("menuGrid");
+      const items = state.category === "all"
+        ? MENU_ITEMS
+        : MENU_ITEMS.filter(m => m.category === state.category);
+
+      grid.innerHTML = items.map(item => {
+        const dishInfo = I18N[state.lang].dishes[item.id];
+        const catLabel = I18N[state.lang].categories[item.category];
+        const inCart = state.cart.find(c => c.id === item.id);
+
+        return `
+          <div class="dish-card">
+            <div>
+              <div class="dish-cat">${catLabel}</div>
+              <div class="dish-title serif">${dishInfo.name}</div>
+              <div class="dish-desc">${dishInfo.desc}</div>
+            </div>
+            <div class="dish-footer">
+              <span class="price">${formatCurrency(item.price)}</span>
+              <button class="btn btn-outline" onclick="addToCart('${item.id}')">
+                ${inCart ? `${t("addedBtn")} (${inCart.qty})` : t("addToCart")}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // Cart Drawer
+    function addToCart(id) {
+      const existing = state.cart.find(c => c.id === id);
+      if (existing) existing.qty += 1;
+      else state.cart.push({ id, qty: 1 });
+      saveState();
+      renderCart();
+      renderMenu();
+      renderSelectionSummary();
+    }
+
+    function updateCartQty(id, delta) {
+      const idx = state.cart.findIndex(c => c.id === id);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+      saveState();
+      renderCart();
+      renderMenu();
+      renderSelectionSummary();
+    }
+
+    function toggleCart(open) {
+      document.getElementById("cartBackdrop").classList.toggle("open", open);
+    }
+
+    function renderCart() {
+      const count = state.cart.reduce((s, c) => s + c.qty, 0);
+      document.getElementById("cartBadge").textContent = count;
+
+      const listEl = document.getElementById("cartItems");
+      if (state.cart.length === 0) {
+        listEl.innerHTML = `<p style="color:var(--text-muted); font-size:14px;">${t("emptyCart")}</p>`;
+      } else {
+        listEl.innerHTML = state.cart.map(entry => {
+          const item = MENU_ITEMS.find(m => m.id === entry.id);
+          const dish = I18N[state.lang].dishes[entry.id];
+          return `
+            <div class="cart-item">
+              <div>
+                <div style="font-weight:600; font-size:14px;">${dish.name}</div>
+                <div style="color:var(--gold-light); font-size:13px;">${formatCurrency(item.price * entry.qty)}</div>
+              </div>
+              <div class="qty-controls">
+                <button class="qty-btn" onclick="updateCartQty('${entry.id}', -1)">-</button>
+                <span style="min-width:18px; text-align:center;">${entry.qty}</span>
+                <button class="qty-btn" onclick="updateCartQty('${entry.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      const { deposit, menuSubtotal, subtotal, serviceFee, total } = getTotals();
+      document.getElementById("cartBreakdown").innerHTML = `
+        <div class="breakdown-row"><span>${t("tableDepositLine")}</span><span>${formatCurrency(deposit)}</span></div>
+        <div class="breakdown-row"><span>${t("preorderLine")}</span><span>${formatCurrency(menuSubtotal)}</span></div>
+        <div class="breakdown-row"><span>${t("subtotalLabel")}</span><span>${formatCurrency(subtotal)}</span></div>
+        <div class="breakdown-row"><span>${t("serviceFeeLabel")} (${state.serviceFeeRate}%)</span><span>${formatCurrency(serviceFee)}</span></div>
+        <div class="breakdown-row total"><span>${t("totalLabel")}</span><span>${formatCurrency(total)}</span></div>
+      `;
+    }
+
+    function openBookingFromCart() {
+      toggleCart(false);
+      if (!state.selectedTableId) {
+        switchSection("tables");
+        alert(t("selectTableAlert"));
+        return;
+      }
+      openBookingModal();
+    }
+
+    // Booking Modal & Breakdown
+    function openBookingModal() {
+      const { table } = getTotals();
+      if (!table) {
+        alert(t("selectTableAlert"));
+        return;
+      }
+      const dateInput = document.getElementById("bookingDate");
+      if (!dateInput.value) {
+        dateInput.value = new Date().toISOString().split("T")[0];
+      }
+      document.getElementById("guestCount").max = table.seats;
+      if (Number(document.getElementById("guestCount").value) > table.seats) {
+        document.getElementById("guestCount").value = table.seats;
+      }
+      renderModalBreakdown();
+      document.getElementById("bookingModal").classList.add("open");
+    }
+
+    function closeBookingModal() {
+      document.getElementById("bookingModal").classList.remove("open");
+    }
+
+    function renderModalBreakdown() {
+      const { table, deposit, menuSubtotal, subtotal, serviceFee, total } = getTotals();
+      const box = document.getElementById("modalBreakdown");
+      if (!table) { box.innerHTML = ""; return; }
+      box.innerHTML = `
+        <div class="breakdown-row"><span>${t("selectedTableLabel")}</span><span>${t("tablePrefix")} ${table.number} (${I18N[state.lang].zones[table.zone]})</span></div>
+        <div class="breakdown-row"><span>${t("tableDepositLine")}</span><span>${formatCurrency(deposit)}</span></div>
+        <div class="breakdown-row"><span>${t("preorderLine")}</span><span>${formatCurrency(menuSubtotal)}</span></div>
+        <div class="breakdown-row"><span>${t("subtotalLabel")}</span><span>${formatCurrency(subtotal)}</span></div>
+        <div class="breakdown-row"><span>${t("serviceFeeLabel")} (${state.serviceFeeRate}%)</span><span>${formatCurrency(serviceFee)}</span></div>
+        <div class="breakdown-row total"><span>${t("totalLabel")}</span><span>${formatCurrency(total)}</span></div>
+      `;
+    }
+
+    function submitBooking(e) {
+      e.preventDefault();
+      const { table, deposit, menuSubtotal, subtotal, serviceFee, total } = getTotals();
+      if (!table) return;
+
+      const code = "AUR-" + Math.random().toString(36).substring(2, 7).toUpperCase();
+      const booking = {
+        code,
+        tableId: table.id,
+        tableNumber: table.number,
+        zone: table.zone,
+        guestName: document.getElementById("guestName").value.trim(),
+        guestPhone: document.getElementById("guestPhone").value.trim(),
+        guestEmail: document.getElementById("guestEmail").value.trim(),
+        guests: Number(document.getElementById("guestCount").value),
+        date: document.getElementById("bookingDate").value,
+        time: document.getElementById("bookingTime").value,
+        notes: document.getElementById("guestNotes").value.trim(),
+        deposit,
+        menuSubtotal,
+        subtotal,
+        serviceFee,
+        total,
+        items: structuredClone(state.cart)
+      };
+
+      table.status = "reserved";
+      state.selectedTableId = null;
+      state.cart = [];
+      state.reservations.unshift(booking);
+      saveState();
+
+      closeBookingModal();
+      e.target.reset();
+      renderAll();
+      openVoucherModal(code);
+    }
+
+    // Deterministic SVG QR Generator (offline, zero external dependencies)
+    function generateQrSvg(seedText) {
+      const size = 21;
+      let hash = 2166136261;
+      for (let i = 0; i < seedText.length; i++) {
+        hash ^= seedText.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+
+      const isFinder = (r, c) => {
+        const inCorner = (r0, c0) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7;
+        if (inCorner(0, 0) || inCorner(0, size - 7) || inCorner(size - 7, 0)) {
+          const lr = r >= size - 7 ? r - (size - 7) : r;
+          const lc = c >= size - 7 ? c - (size - 7) : c;
+          return lr === 0 || lr === 6 || lc === 0 || lc === 6 || (lr >= 2 && lr <= 4 && lc >= 2 && lc <= 4);
+        }
+        return null;
+      };
+
+      let cells = "";
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          const f = isFinder(r, c);
+          let fill = false;
+          if (f !== null) {
+            fill = f;
+          } else {
+            hash ^= (r * 31 + c * 17);
+            hash = Math.imul(hash, 16777619);
+            fill = ((hash >>> 0) % 2) === 0;
+          }
+          if (fill) {
+            cells += `<rect x="${c}" y="${r}" width="1" height="1" fill="#111111" />`;
+          }
+        }
+      }
+      return `<svg viewBox="0 0 ${size} ${size}" width="148" height="148" shape-rendering="crispEdges">${cells}</svg>`;
+    }
+
+    function openVoucherModal(code) {
+      state.activeVoucherCode = code;
+      renderVoucherModal();
+      document.getElementById("voucherModal").classList.add("open");
+    }
+
+    function closeVoucherModal() {
+      state.activeVoucherCode = null;
+      document.getElementById("voucherModal").classList.remove("open");
+    }
+
+    function renderVoucherModal() {
+      if (!state.activeVoucherCode) return;
+      const b = state.reservations.find(r => r.code === state.activeVoucherCode);
+      if (!b) return;
+
+      document.getElementById("voucherContent").innerHTML = `
+        <div class="voucher-card">
+          <div style="font-size:13px; color:var(--text-muted);">${t("voucherSubtitle")}</div>
+          <div class="qr-box">${generateQrSvg(b.code + "|" + b.guestName + "|" + b.date)}</div>
+          <div style="font-size:20px; font-weight:800; letter-spacing:0.12em; color:var(--gold-light);">${b.code}</div>
+          <div class="breakdown" style="text-align:left; margin-top:16px;">
+            <div class="breakdown-row"><span>${t("voucherGuest")}</span><strong>${b.guestName} (${b.guests})</strong></div>
+            <div class="breakdown-row"><span>${t("colTable")}</span><strong>${t("tablePrefix")} ${b.tableNumber} • ${I18N[state.lang].zones[b.zone]}</strong></div>
+            <div class="breakdown-row"><span>${t("voucherDateTime")}</span><strong>${b.date} • ${b.time}</strong></div>
+            <div class="breakdown-row"><span>${t("subtotalLabel")}</span><span>${formatCurrency(b.subtotal)}</span></div>
+            <div class="breakdown-row"><span>${t("serviceFeeLabel")}</span><span>${formatCurrency(b.serviceFee)}</span></div>
+            <div class="breakdown-row total"><span>${t("voucherPaid")}</span><span>${formatCurrency(b.total)}</span></div>
+          </div>
+          <div style="font-size:12px; color:var(--gold-light); margin-top:8px;">✦ ${t("guaranteeText")}</div>
+        </div>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <button class="btn btn-outline" style="flex:1;" onclick="window.print()">${t("voucherDownload")}</button>
+          <button class="btn btn-gold" style="flex:1;" onclick="closeVoucherModal()">${t("voucherClose")}</button>
+        </div>
+      `;
+    }
+
+    // Admin Panel
+    function renderAdmin() {
+      const avail = state.tables.filter(tb => tb.status === "available").length;
+      const resv = state.tables.filter(tb => tb.status === "reserved").length;
+      const revenue = state.reservations.reduce((s, r) => s + r.total, 0);
+
+      document.getElementById("feeInput").value = state.serviceFeeRate;
+
+      document.getElementById("adminStats").innerHTML = `
+        <div class="stat-box"><div class="stat-label">${t("adminStatTables")}</div><div class="stat-value">${avail}</div></div>
+        <div class="stat-box"><div class="stat-label">${t("adminStatReserved")}</div><div class="stat-value">${resv}</div></div>
+        <div class="stat-box"><div class="stat-label">${t("adminStatBookings")}</div><div class="stat-value">${state.reservations.length}</div></div>
+        <div class="stat-box"><div class="stat-label">${t("adminStatRevenue")}</div><div class="stat-value">${formatCurrency(revenue)}</div></div>
+      `;
+
+      document.getElementById("adminTablesTable").innerHTML = `
+        <thead>
+          <tr>
+            <th>${t("colTable")}</th>
+            <th>${t("colZone")}</th>
+            <th>${t("colSeats")}</th>
+            <th>${t("colDeposit")}</th>
+            <th>${t("colStatus")}</th>
+            <th>${t("colAction")}</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${state.tables.map(tb => `
+            <tr>
+              <td><strong>${t("tablePrefix")} ${tb.number}</strong></td>
+              <td>${I18N[state.lang].zones[tb.zone]}</td>
+              <td>${tb.seats}</td>
+              <td>${formatCurrency(tb.deposit)}</td>
+              <td><span class="status-chip ${tb.status}">${tb.status === "available" ? t("statusAvailable") : t("statusReserved")}</span></td>
+              <td><button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="toggleTableStatus('${tb.id}')">${t("toggleStatus")}</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      `;
+
+      const resTable = document.getElementById("adminReservationsTable");
+      if (state.reservations.length === 0) {
+        resTable.innerHTML = `<tbody><tr><td style="color:var(--text-muted);">${t("noReservations")}</td></tr></tbody>`;
+      } else {
+        resTable.innerHTML = `
+          <thead>
+            <tr>
+              <th>${t("colCode")}</th>
+              <th>${t("colGuest")}</th>
+              <th>${t("colTable")}</th>
+              <th>${t("colWhen")}</th>
+              <th>${t("colTotal")}</th>
+              <th>${t("colAction")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.reservations.map(r => `
+              <tr>
+                <td><strong>${r.code}</strong></td>
+                <td>${r.guestName}</td>
+                <td>${t("tablePrefix")} ${r.tableNumber} (${I18N[state.lang].zones[r.zone]})</td>
+                <td>${r.date} ${r.time}</td>
+                <td class="price">${formatCurrency(r.total)}</td>
+                <td style="display:flex; gap:6px;">
+                  <button class="btn btn-outline" style="padding:5px 10px; font-size:12px;" onclick="openVoucherModal('${r.code}')">${t("viewQr")}</button>
+                  <button class="btn btn-danger" style="padding:5px 10px; font-size:12px;" onclick="cancelReservation('${r.code}')">${t("cancelBooking")}</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        `;
+      }
+    }
+
+    function toggleTableStatus(id) {
+      const tb = state.tables.find(item => item.id === id);
+      if (!tb) return;
+      tb.status = tb.status === "available" ? "reserved" : "available";
+      if (tb.status === "reserved" && state.selectedTableId === id) {
+        state.selectedTableId = null;
+      }
+      saveState();
+      renderAll();
+    }
+
+    function updateServiceFee(val) {
+      const num = Math.max(0, Math.min(25, Number(val) || 0));
+      state.serviceFeeRate = num;
+      saveState();
+      renderAll();
+    }
+
+    function cancelReservation(code) {
+      const idx = state.reservations.findIndex(r => r.code === code);
+      if (idx === -1) return;
+      const booking = state.reservations[idx];
+      const tb = state.tables.find(item => item.id === booking.tableId);
+      if (tb) tb.status = "available";
+      state.reservations.splice(idx, 1);
+      saveState();
+      renderAll();
+    }
+
+    function resetDemoData() {
+      state.tables = structuredClone(DEFAULT_TABLES);
+      state.cart = [];
+      state.reservations = [];
+      state.selectedTableId = null;
+      state.serviceFeeRate = 5;
+      saveState();
+      renderAll();
+    }
+
+    function renderAll() {
+      renderZoneTabs();
+      renderFloorPlan();
+      renderSelectionSummary();
+      renderCategoryTabs();
+      renderMenu();
+      renderCart();
+      renderModalBreakdown();
+      renderVoucherModal();
+      renderAdmin();
+      if (state.hoveredTableId) updateTooltipContent(state.hoveredTableId);
+    }
+
+    // Boot
+    setLanguage(state.lang);
+  </script>
+</body>
+</html>
